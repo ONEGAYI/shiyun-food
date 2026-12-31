@@ -168,13 +168,30 @@ class BasePackTest(unittest.TestCase):
         self.assertEqual({"soy_milk", "coffee", "yogurt", "hulatang", "seaweed_egg_soup", "cola", "ice_cream",
                           "tomato_egg_soup", "hot_sour_soup", "mushroom_tofu_soup", "melon_rib_soup",
                           "corn_chicken_soup", "radish_beef_soup", "milk", "pearl_milk_tea", "lemon_tea",
-                          "orange_juice", "mango_pomelo"},
+                          "orange_juice", "mango_pomelo", "mushroom_soup"},
                          groups["drinks-soups"])
-        self.assertEqual({"burger", "french_fries", "ramen", "fried_chicken"}, groups["western"])
+        self.assertEqual({"burger", "french_fries", "ramen", "fried_chicken",
+                          "steak", "spaghetti", "pizza", "baked_rice"}, groups["western"])
         self.assertTrue({"congee", "wontons", "soy_cruller", "egg"} <= groups["base"])
         self.assertEqual(len(rows), sum(map(len, groups.values())))
         by_id = {r["id"]: r for r in rows}
         for key, name, group, tags in (
+            ("malatang", "麻辣烫", "主菜", {"spicy", "boiled", "meat", "seafood"}),
+            ("maocai", "冒菜", "主菜", {"spicy", "boiled", "produce"}),
+            ("mala_pot", "麻辣香锅", "主菜", {"spicy", "stir_fried", "meat", "seafood"}),
+            ("chuanchuan", "串串香", "主菜", {"spicy", "boiled", "meat", "seafood"}),
+            ("nine_grid_hotpot", "九宫格火锅", "主菜", {"spicy", "boiled"}),
+            ("lamb_skewers", "羊肉串", "主菜", {"meat", "baked"}),
+            ("grilled_wings", "烤鸡翅", "主菜", {"baked", "meat"}),
+            ("grilled_eggplant", "烤茄子", "配菜", {"baked", "produce"}),
+            ("grilled_oysters", "烤生蚝", "主菜", {"baked", "seafood"}),
+            ("crayfish", "小龙虾", "主菜", {"spicy", "seafood"}),
+            ("fried_skewers", "炸串", "点心", {"fried", "produce", "meat", "beans", "grains"}),
+            ("steak", "牛排", "主菜", {"pan_fried", "meat", "produce"}),
+            ("spaghetti", "意大利面", "主食", {"wheat", "meat", "produce", "egg_milk"}),
+            ("pizza", "披萨", "主食", {"baked", "wheat", "egg_milk", "meat"}),
+            ("baked_rice", "焗饭", "主食", {"baked", "grains", "egg_milk", "seafood"}),
+            ("mushroom_soup", "奶油蘑菇汤", "汤羹", {"egg_milk", "produce"}),
             ("burger", "汉堡", "主食", {"meat", "wheat"}),
             ("french_fries", "薯条", "配菜", {"fried", "produce"}),
             ("ramen", "拉面", "主食", {"boiled", "wheat"}),
@@ -187,6 +204,9 @@ class BasePackTest(unittest.TestCase):
             self.assertIn(group, row["categories"])
             self.assertTrue(tags <= set(row["tags"]), name)
             self.assertTrue(row["aliases"] and row["description"].strip(), name)
+
+        self.assertIn("鱼丸", by_id["malatang"]["description"])
+        self.assertNotIn("beans", by_id["malatang"]["tags"])
 
     def test_official_rows_have_no_missing_labels_or_duplicate_ids(self):
         source = json.loads((ART / "catalog.json").read_text(encoding="utf-8"))

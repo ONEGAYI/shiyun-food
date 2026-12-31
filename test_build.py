@@ -20,19 +20,30 @@ class FoodBuildTest(unittest.TestCase):
         self.assertEqual("egg", old["tea_egg"])
         for model, food in old.items():
             self.assertEqual(food, ids.get(model), model)
-        for manifest, total in [("base", 78), ("drinks-soups", 18), ("western", 4)]:
+        for manifest, total in [("base", 89), ("drinks-soups", 19), ("western", 8)]:
             self.assertEqual(total, sum(r.get("pack","base") == manifest for r in catalog["foods"]))
 
-    def test_featured_are_regular_foods_across_every_theme(self):
+    def test_featured_cover_starter_themes_while_new_themes_are_optional(self):
         selection = json.loads((ROOT / "catalog/selection.json").read_text(encoding="utf-8"))
         catalog = json.loads((ROOT / "art/pack/catalog.json").read_text(encoding="utf-8"))
         self.assertEqual(16, len(selection["featured"]))
         self.assertEqual(16, len(set(selection["featured"])))
-        self.assertEqual(10, len(selection["themes"]))
+        self.assertEqual(13, len(selection["themes"]))
         self.assertCountEqual([f["id"] for f in catalog["foods"]],
                               [key for group in selection["themes"].values() for key in group])
+        optional = {
+            "火锅与麻辣烫": "malatang maocai mala_pot chuanchuan nine_grid_hotpot",
+            "烧烤与夜宵": "lamb_skewers grilled_wings grilled_eggplant grilled_oysters crayfish fried_skewers",
+            "西式正餐": "steak spaghetti pizza baked_rice mushroom_soup",
+        }
+        self.assertTrue(optional.keys() <= selection["themes"].keys())
         for title, ids in selection["themes"].items():
-            self.assertTrue(set(ids).intersection(selection["featured"]), title)
+            featured = set(ids).intersection(selection["featured"])
+            if title in optional:
+                self.assertCountEqual(optional[title].split(), ids, title)
+                self.assertFalse(featured, title)
+            else:
+                self.assertTrue(featured, title)
 
     def test_compiler_uses_the_resolved_launcher_or_explicit_home(self):
         import os

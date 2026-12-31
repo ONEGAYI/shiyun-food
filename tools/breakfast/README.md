@@ -10,6 +10,15 @@
 
 ## 新品实拍对照
 
+### 第 3 版市场 · 周末聚餐 16 道
+
+每道先看实拍，再检查压缩后的近景和入格图。点菜名查看原图来源、辨识点与核对结果。
+
+- **火锅与麻辣烫**：[麻辣烫、冒菜](references/chili_bowls.md)；[麻辣香锅](references/spice_wok.md)；[九宫格火锅](references/copper_pot.md)。
+- **串串香与炸串**：[串串香、炸串](references/skewer_stall.md)，一款煮在红汤里，一款炸好装盘。
+- **烧烤与夜宵**：[羊肉串、烤鸡翅](references/charcoal_meat.md)；[烤茄子、烤生蚝](references/garlic_grill.md)；[小龙虾](references/river_crayfish.md)。
+- **西式正餐**：[牛排、奶油蘑菇汤](references/bistro.md)；[意大利面](references/trattoria.md)；[披萨、焗饭](references/cheese_oven.md)。
+
 ### 第 2 版市场 · 新增 23 道
 
 下列各组按菜记录实拍原页、造型依据和压缩后 360 × 285 近景与 168 × 132 入格图的核对结果。

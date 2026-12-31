@@ -110,6 +110,22 @@ MENU = (
     Recipe("fresh_treats", "milk", "牛奶"),
     Recipe("fresh_treats", "orange_juice", "鲜榨橙汁"),
     Recipe("fresh_treats", "mango_pomelo", "杨枝甘露"),
+    Recipe("chili_bowls", "malatang", "麻辣烫"),
+    Recipe("chili_bowls", "maocai", "冒菜"),
+    Recipe("spice_wok", "mala_pot", "麻辣香锅"),
+    Recipe("copper_pot", "nine_grid_hotpot", "九宫格火锅"),
+    Recipe("skewer_stall", "chuanchuan", "串串香"),
+    Recipe("skewer_stall", "fried_skewers", "炸串"),
+    Recipe("charcoal_meat", "lamb_skewers", "羊肉串"),
+    Recipe("charcoal_meat", "grilled_wings", "烤鸡翅"),
+    Recipe("garlic_grill", "grilled_eggplant", "烤茄子"),
+    Recipe("garlic_grill", "grilled_oysters", "烤生蚝"),
+    Recipe("river_crayfish", "crayfish", "小龙虾"),
+    Recipe("bistro", "steak", "牛排"),
+    Recipe("bistro", "mushroom_soup", "奶油蘑菇汤"),
+    Recipe("trattoria", "spaghetti", "意大利面"),
+    Recipe("cheese_oven", "pizza", "披萨"),
+    Recipe("cheese_oven", "baked_rice", "焗饭"),
 )
 
 

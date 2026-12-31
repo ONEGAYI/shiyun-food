@@ -119,6 +119,28 @@
       "milk",
       "orange_juice",
       "mango_pomelo"
+    ],
+    "火锅与麻辣烫": [
+      "malatang",
+      "maocai",
+      "mala_pot",
+      "chuanchuan",
+      "nine_grid_hotpot"
+    ],
+    "烧烤与夜宵": [
+      "lamb_skewers",
+      "grilled_wings",
+      "grilled_eggplant",
+      "grilled_oysters",
+      "crayfish",
+      "fried_skewers"
+    ],
+    "西式正餐": [
+      "steak",
+      "spaghetti",
+      "pizza",
+      "baked_rice",
+      "mushroom_soup"
     ]
   },
   "featured": [
