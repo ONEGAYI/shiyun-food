@@ -10,6 +10,18 @@
 
 ## 新品实拍对照
 
+### 第 2 版市场 · 新增 23 道
+
+下列各组按菜记录实拍原页、造型依据和压缩后 360 × 285 近景与 168 × 132 入格图的核对结果。
+
+- **家常汤**：[番茄蛋汤、酸辣汤、菌菇豆腐汤](references/soups_red.md)；[冬瓜排骨汤、玉米胡萝卜鸡汤、萝卜牛肉汤](references/soups_clear.md)。
+- **盖饭与煲仔饭**：[咖喱鸡排饭、照烧鸡腿饭](references/cutlet_rice.md)；[广式叉烧饭、鳗鱼饭](references/roast_rice.md)；[肥牛饭、腊味煲仔饭](references/sizzling_rice.md)。
+- **饺子与锅贴**：[猪肉白菜水饺、牛肉锅贴](references/filled_dumplings.md)。
+- **地方粉面**：[兰州牛肉面、重庆小面](references/northern_noodles.md)；[螺蛳粉、桂林米粉](references/guangxi_noodles.md)。
+- **饮品与甜点**：[珍珠奶茶、柠檬茶](references/tea_shop.md)；[牛奶、鲜榨橙汁、杨枝甘露](references/fresh_treats.md)。
+
+### 之前的批次
+
 [西餐、饮品与汤的六款新品](THEMES.md)包含汉堡断面、炸衣、冰棱等细节的实拍与双机位核对。
 
 按批次查看午餐的实拍来源、造型与手机成品：[1.3.0 的 11 道主菜和 12 道配菜](LUNCH.md#130--配一桌家常菜)、[1.2.0 的家常菜与主食](LUNCH.md#120--家常菜与主食)。
