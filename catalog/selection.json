@@ -141,6 +141,34 @@
       "pizza",
       "baked_rice",
       "mushroom_soup"
+    ],
+    "日韩料理": [
+      "sushi",
+      "onigiri",
+      "tonkatsu",
+      "bibimbap",
+      "tteokbokki"
+    ],
+    "凉菜与卤味": [
+      "smashed_cucumber",
+      "wood_ear_salad",
+      "fuqi_feipian",
+      "braised_duck_leg",
+      "spiced_beef"
+    ],
+    "面包与烘焙": [
+      "croissant",
+      "toast",
+      "egg_tart",
+      "pineapple_bun",
+      "bagel",
+      "doughnut"
+    ],
+    "水果与轻食": [
+      "fruit_platter",
+      "chicken_salad",
+      "avocado_salad",
+      "oatmeal"
     ]
   },
   "featured": [

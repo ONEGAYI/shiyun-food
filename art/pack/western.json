@@ -1,8 +1,8 @@
 {
   "format": 1,
   "id": "@shiyun/western",
-  "name": "西餐",
-  "version": "1.1.0",
+  "name": "西餐、日韩与烘焙",
+  "version": "1.2.0",
   "authors": ["食运制作组"],
-  "description": "汉堡、薯条、拉面和炸鸡之外，还有牛排、意大利面、披萨与焗饭。"
+  "description": "21 道餐品，从牛排、寿司、石锅拌饭到各式面包、蛋挞和沙拉。"
 }

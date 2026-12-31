@@ -10,6 +10,15 @@
 
 ## 新品实拍对照
 
+### 第 4 版市场 · 日常搭配 20 道
+
+各组记录了实拍原页、外形与切面观察，以及压缩后近景和入格图的对照结果。
+
+- **日韩料理**：[寿司、饭团](references/sushi_bar.md)；[石锅拌饭、韩式炒年糕](references/k_table.md)；[日式炸猪排](references/fried_cutlet.md)。
+- **凉菜与卤味**：[拍黄瓜、凉拌木耳](references/cold_starters.md)；[夫妻肺片、酱牛肉](references/beef_stall.md)；[卤鸭腿](references/duck_shop.md)。
+- **面包与烘焙**：[牛角包、蛋挞](references/flaky_bakes.md)；[吐司、菠萝包](references/soft_bread.md)；[贝果、甜甜圈](references/bread_rings.md)。
+- **水果与轻食**：[水果拼盘、燕麦碗](references/fruit_oats.md)；[鸡胸肉沙拉、牛油果沙拉](references/salad_bowls.md)。
+
 ### 第 3 版市场 · 周末聚餐 16 道
 
 每道先看实拍，再检查压缩后的近景和入格图。点菜名查看原图来源、辨识点与核对结果。

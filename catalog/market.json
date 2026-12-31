@@ -5,7 +5,7 @@
   "description": "从早点、家常菜到甜点，挑几道放进自己的菜单。",
   "license": "各素材按原作者的许可使用，未单独授予再分发许可",
   "homepage": "https://github.com/ONEGAYI/shiyun-food",
-  "revision": 3,
+  "revision": 4,
   "versions": {
     "shaomai": "1.0.0",
     "har_gow": "1.0.0",
@@ -122,6 +122,26 @@
     "spaghetti": "1.0.0",
     "pizza": "1.0.0",
     "baked_rice": "1.0.0",
-    "mushroom_soup": "1.0.0"
+    "mushroom_soup": "1.0.0",
+    "sushi": "1.0.0",
+    "onigiri": "1.0.0",
+    "tonkatsu": "1.0.0",
+    "bibimbap": "1.0.0",
+    "tteokbokki": "1.0.0",
+    "smashed_cucumber": "1.0.0",
+    "wood_ear_salad": "1.0.0",
+    "fuqi_feipian": "1.0.0",
+    "braised_duck_leg": "1.0.0",
+    "spiced_beef": "1.0.0",
+    "croissant": "1.0.0",
+    "toast": "1.0.0",
+    "egg_tart": "1.0.0",
+    "pineapple_bun": "1.0.0",
+    "bagel": "1.0.0",
+    "doughnut": "1.0.0",
+    "fruit_platter": "1.0.0",
+    "chicken_salad": "1.0.0",
+    "avocado_salad": "1.0.0",
+    "oatmeal": "1.0.0"
   }
 }

@@ -2,9 +2,9 @@
   "format": 1,
   "id": "@shiyun/base",
   "name": "食运家常",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "authors": ["食运制作组"],
-  "description": "89 道餐品，从家常三餐到周末火锅、烧烤和夜宵。",
+  "description": "94 道餐品，有家常三餐、爽口凉菜、卤味，以及周末的火锅和烧烤。",
   "textureLayouts": {
     "assets/shiyun/food/egg/textures/plate.png": "plate-v1",
     "assets/shiyun/food/egg/textures/egg.png": "egg-v1"

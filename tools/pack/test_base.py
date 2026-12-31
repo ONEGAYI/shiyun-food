@@ -168,14 +168,39 @@ class BasePackTest(unittest.TestCase):
         self.assertEqual({"soy_milk", "coffee", "yogurt", "hulatang", "seaweed_egg_soup", "cola", "ice_cream",
                           "tomato_egg_soup", "hot_sour_soup", "mushroom_tofu_soup", "melon_rib_soup",
                           "corn_chicken_soup", "radish_beef_soup", "milk", "pearl_milk_tea", "lemon_tea",
-                          "orange_juice", "mango_pomelo", "mushroom_soup"},
+                          "orange_juice", "mango_pomelo", "mushroom_soup", "fruit_platter", "oatmeal"},
                          groups["drinks-soups"])
         self.assertEqual({"burger", "french_fries", "ramen", "fried_chicken",
-                          "steak", "spaghetti", "pizza", "baked_rice"}, groups["western"])
+                          "steak", "spaghetti", "pizza", "baked_rice", "sushi", "onigiri",
+                          "tonkatsu", "bibimbap", "tteokbokki", "croissant", "toast", "egg_tart",
+                          "pineapple_bun", "bagel", "doughnut", "chicken_salad", "avocado_salad"},
+                         groups["western"])
+        self.assertTrue({"smashed_cucumber", "wood_ear_salad", "fuqi_feipian", "braised_duck_leg",
+                         "spiced_beef"} <= groups["base"])
         self.assertTrue({"congee", "wontons", "soy_cruller", "egg"} <= groups["base"])
         self.assertEqual(len(rows), sum(map(len, groups.values())))
         by_id = {r["id"]: r for r in rows}
         for key, name, group, tags in (
+            ("sushi", "寿司", "主食", {"grains", "seafood"}),
+            ("onigiri", "饭团", "主食", {"grains", "seafood"}),
+            ("tonkatsu", "日式炸猪排", "主菜", {"fried", "meat"}),
+            ("bibimbap", "石锅拌饭", "主食", {"grains", "mixed", "produce", "beans", "egg_milk", "meat"}),
+            ("tteokbokki", "韩式炒年糕", "主食", {"spicy", "grains", "seafood", "egg_milk"}),
+            ("smashed_cucumber", "拍黄瓜", "配菜", {"mixed", "produce"}),
+            ("wood_ear_salad", "凉拌木耳", "配菜", {"mixed", "produce"}),
+            ("fuqi_feipian", "夫妻肺片", "配菜", {"spicy", "meat", "produce"}),
+            ("braised_duck_leg", "卤鸭腿", "主菜", {"braised", "meat", "produce"}),
+            ("spiced_beef", "酱牛肉", "主菜", {"braised", "meat"}),
+            ("croissant", "牛角包", "主食", {"baked", "wheat"}),
+            ("toast", "吐司", "主食", {"baked", "wheat"}),
+            ("egg_tart", "蛋挞", "点心", {"baked", "egg_milk"}),
+            ("pineapple_bun", "菠萝包", "点心", {"baked", "wheat"}),
+            ("bagel", "贝果", "主食", {"baked", "wheat"}),
+            ("doughnut", "甜甜圈", "点心", {"fried", "sweet"}),
+            ("fruit_platter", "水果拼盘", "点心", {"produce", "cold"}),
+            ("chicken_salad", "鸡胸肉沙拉", "主菜", {"mixed", "meat", "produce"}),
+            ("avocado_salad", "牛油果沙拉", "配菜", {"mixed", "produce", "egg_milk"}),
+            ("oatmeal", "燕麦碗", "主食", {"boiled", "grains"}),
             ("malatang", "麻辣烫", "主菜", {"spicy", "boiled", "meat", "seafood"}),
             ("maocai", "冒菜", "主菜", {"spicy", "boiled", "produce"}),
             ("mala_pot", "麻辣香锅", "主菜", {"spicy", "stir_fried", "meat", "seafood"}),
