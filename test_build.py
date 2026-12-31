@@ -20,7 +20,7 @@ class FoodBuildTest(unittest.TestCase):
         self.assertEqual("egg", old["tea_egg"])
         for model, food in old.items():
             self.assertEqual(food, ids.get(model), model)
-        for manifest, total in [("base", 66), ("drinks-soups", 7), ("western", 4)]:
+        for manifest, total in [("base", 78), ("drinks-soups", 18), ("western", 4)]:
             self.assertEqual(total, sum(r.get("pack","base") == manifest for r in catalog["foods"]))
 
     def test_featured_are_regular_foods_across_every_theme(self):

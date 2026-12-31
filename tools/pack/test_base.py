@@ -138,11 +138,37 @@ class BasePackTest(unittest.TestCase):
         self.assertIn("beans", menu["家常豆腐"]["tags"])
         self.assertIn("produce", menu["清炒西兰花"]["tags"])
 
+    def test_bowls_and_tea_shop_are_searchable_and_categorized(self):
+        rows = json.loads((ART / "catalog.json").read_text(encoding="utf-8"))["foods"]
+        menu = {r["name"]: r for r in rows}
+        for group, names in (
+            ("汤羹", "番茄蛋汤 酸辣汤 菌菇豆腐汤 冬瓜排骨汤 玉米胡萝卜鸡汤 萝卜牛肉汤"),
+            ("主食", "咖喱鸡排饭 照烧鸡腿饭 广式叉烧饭 鳗鱼饭 肥牛饭 腊味煲仔饭 "
+                     "猪肉白菜水饺 牛肉锅贴 兰州牛肉面 重庆小面 螺蛳粉 桂林米粉"),
+            ("饮品", "珍珠奶茶 柠檬茶 牛奶 鲜榨橙汁"),
+            ("点心", "杨枝甘露"),
+        ):
+            for name in names.split():
+                with self.subTest(name=name):
+                    self.assertIn(name, menu)
+                    self.assertIn(group, menu[name]["categories"])
+                    self.assertTrue(menu[name]["aliases"])
+                    self.assertTrue(menu[name]["description"].strip())
+        self.assertIn("兰州拉面", menu["兰州牛肉面"]["aliases"])
+        self.assertIn("pan_fried", menu["牛肉锅贴"]["tags"])
+        self.assertIn("南京锅贴", menu["牛肉锅贴"]["aliases"])
+        self.assertIn("grains", menu["桂林米粉"]["tags"])
+        self.assertIn("hot_sour", menu["螺蛳粉"]["tags"])
+        self.assertIn("seafood", menu["鳗鱼饭"]["tags"])
+
     def test_themes_own_their_food_without_splitting_staples(self):
         rows = json.loads((ART / "catalog.json").read_text(encoding="utf-8"))["foods"]
         groups = {key: {r["id"] for r in rows if r.get("pack", "base") == key}
                   for key in ("base", "drinks-soups", "western")}
-        self.assertEqual({"soy_milk", "coffee", "yogurt", "hulatang", "seaweed_egg_soup", "cola", "ice_cream"},
+        self.assertEqual({"soy_milk", "coffee", "yogurt", "hulatang", "seaweed_egg_soup", "cola", "ice_cream",
+                          "tomato_egg_soup", "hot_sour_soup", "mushroom_tofu_soup", "melon_rib_soup",
+                          "corn_chicken_soup", "radish_beef_soup", "milk", "pearl_milk_tea", "lemon_tea",
+                          "orange_juice", "mango_pomelo"},
                          groups["drinks-soups"])
         self.assertEqual({"burger", "french_fries", "ramen", "fried_chicken"}, groups["western"])
         self.assertTrue({"congee", "wontons", "soy_cruller", "egg"} <= groups["base"])

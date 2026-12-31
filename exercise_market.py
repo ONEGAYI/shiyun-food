@@ -14,7 +14,10 @@ def check_split(packs, target):
     data = read_index(target / "shiyun-index.json")
     assert data["namespace"] == "shiyun"
     rows = {row["id"]: row for row in data["foods"]}
-    assert len(rows) == 77 and sum(r["featured"] for r in rows.values()) == 16
+    info = metadata()
+    assert rows.keys() == {"shiyun:food/" + key for key in info["versions"]}
+    assert {key for key, row in rows.items() if row["featured"]} == {
+        "shiyun:food/" + key for key in info["featured"]}
     assert len({r["theme"] for r in rows.values()}) == 10
     checked = 0
     with ZipFile(target / "shiyun-offline.zip") as offline:
@@ -71,7 +74,7 @@ def exercise(package, release, output):
         second = check_split(new, v2)
         changed = [dish for dish in first if first[dish]["sha256"] != second[dish]["sha256"]]
         assert changed == ["shiyun:food/coffee"], changed
-        print("77 道 × 2 批，16 道精选，所有资产和标签均已核对")
+        print(f"{len(first)} 道 × 2 批，{len(info['featured'])} 道精选，所有资产和标签均已核对")
         print("只更新", changed[0], second[changed[0]]["bytes"], "B")
         print(v1 / "shiyun-offline.zip")
         print(v2 / "shiyun-offline.zip")

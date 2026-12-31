@@ -20,9 +20,15 @@
       "egg_fried_rice",
       "yangzhou_fried_rice",
       "sausage_fried_rice",
-      "steamed_rice"
+      "steamed_rice",
+      "curry_cutlet_rice",
+      "teriyaki_rice",
+      "char_siu_rice",
+      "eel_rice",
+      "beef_rice",
+      "claypot_rice"
     ],
-    "粉面与馄饨": [
+    "粉面、饺子与馄饨": [
       "wontons",
       "hot_noodles",
       "kao_leng_mian",
@@ -30,7 +36,13 @@
       "pork_rice_noodles",
       "egg_chow_mein",
       "pork_chow_mein",
-      "ramen"
+      "ramen",
+      "pork_cabbage_dumplings",
+      "beef_potstickers",
+      "lanzhou_noodles",
+      "chongqing_noodles",
+      "luosifen",
+      "guilin_noodles"
     ],
     "家常肉菜": [
       "pepper_pork",
@@ -88,14 +100,25 @@
     "粥与汤": [
       "congee",
       "hulatang",
-      "seaweed_egg_soup"
+      "seaweed_egg_soup",
+      "tomato_egg_soup",
+      "hot_sour_soup",
+      "mushroom_tofu_soup",
+      "melon_rib_soup",
+      "corn_chicken_soup",
+      "radish_beef_soup"
     ],
     "饮品与甜点": [
       "soy_milk",
       "yogurt",
       "coffee",
       "cola",
-      "ice_cream"
+      "ice_cream",
+      "pearl_milk_tea",
+      "lemon_tea",
+      "milk",
+      "orange_juice",
+      "mango_pomelo"
     ]
   },
   "featured": [

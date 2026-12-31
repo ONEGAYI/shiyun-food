@@ -13,6 +13,16 @@ from tray_mesh import from_kitchen, pack, refine_tops
 
 
 class TrayTest(unittest.TestCase):
+    def test_lacquer_box_and_liquids_move_with_the_vessel(self):
+        for key in ("漆重箱", "牛奶", "鲜榨橙汁", "杨枝甘露", "珍珠奶茶", "柠檬茶"):
+            with self.subTest(key=key):
+                k = Kitchen()
+                k.box(key + " · 底", (0, 0, 0), (7, 7, 1), "ac5645")
+                k.box("配料", (0, 0, 1), (3, 2, 1), "efb751")
+                v, _ = from_kitchen(k)
+                self.assertEqual(set(v[v[:, 1] == v[:, 1].min(), 11]), {0})
+                self.assertEqual(set(v[v[:, 1] == v[:, 1].max(), 11]), {1})
+
     def test_local_frame_and_hard_edges(self):
         k = Kitchen()
         k.box("长碟", (4, -3, -1), (10, 10, 2), "1256ff", rough=.23)
@@ -136,7 +146,7 @@ class Assets(unittest.TestCase):
             self.assertLess(v[:, 10].min(), .85)
             self.assertGreater(v[:, 10].max(), .97)
             self.assertGreaterEqual(v[:, 10].min(), .31)
-            self.assertEqual(set(v[:, 11]), {0} if slug in ("soy_milk", "coffee") else {0, 1})
+            self.assertEqual(set(v[:, 11]), {0} if slug in ("soy_milk", "coffee", "milk") else {0, 1})
             self.assertTrue((np.ptp(v[f, 11], axis=1) == 0).all())
             self.assertAlmostEqual(v[:, 1].min(), 0., places=6)
             self.assertTrue(.1 < v[:, 1].max() <= .650001)
