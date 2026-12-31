@@ -77,10 +77,10 @@ class MarketTest(unittest.TestCase):
         self.assertEqual("1.0.0", info["versions"]["coffee"])
         self.assertEqual(10, len(info["themes"]))
 
-    def test_export_delivers_only_the_publishers_files(self):
+    def test_export_without_credentials_delivers_only_the_publishers_files(self):
         import market
 
-        def publish_stub(packs, info, stage, key, **options):
+        def publish_stub(packs, info, stage, **options):
             stage.mkdir()
             (stage / "shiyun-index.json").write_bytes(b"index")
             return {"foods": [{"id": "shiyun:food/" + name} for name in info["versions"]]}
@@ -89,7 +89,7 @@ class MarketTest(unittest.TestCase):
             dest = Path(temp) / "out"
             with patch.dict(sys.modules, {"market_publish": Mock(publish=publish_stub)}), \
                     patch.object(market, "BUILD", Path(temp)):
-                market.export([], dest, None)
+                market.export([], dest)
             self.assertEqual(["shiyun-index.json"], [p.name for p in dest.iterdir()])
 
     def test_recipe_without_version_is_not_silently_published(self):

@@ -1,4 +1,4 @@
-"""离线联调：生成同一临时身份的首批目录与仅咖啡升级的下一批。不发布、不保存私钥。"""
+"""离线联调：生成首批目录与仅咖啡升级的下一批，不发布。"""
 import argparse
 import json
 from pathlib import Path
@@ -11,7 +11,8 @@ from market import PACKS, export, load_tools, metadata
 
 def check_split(packs, target):
     from market_publish import read_index
-    data, fingerprint = read_index(target / "shiyun-index.json")
+    data = read_index(target / "shiyun-index.json")
+    assert data["namespace"] == "shiyun"
     rows = {row["id"]: row for row in data["foods"]}
     assert len(rows) == 77 and sum(r["featured"] for r in rows.values()) == 16
     assert len({r["theme"] for r in rows.values()}) == 10
@@ -38,22 +39,20 @@ def check_split(packs, target):
                             assert "assets/" + facet.replace(":", "/") + ".json" in dish.namelist()
                     checked += 1
     assert checked == len(rows)
-    return fingerprint, rows
+    return rows
 
 
 def exercise(package, release, output):
-    from cryptography.hazmat.primitives.asymmetric import ec
     BUILD.mkdir(exist_ok=True)
     if output.exists():
         raise ValueError("指定一个新目录，避免覆盖上一组待验收样本")
-    key = ec.generate_private_key(ec.SECP256R1())
     with tempfile.TemporaryDirectory(dir=BUILD) as tmp:
         work = Path(tmp)
         load_tools(package, work / "sdk")
         originals = [release / (name + ".sypack") for name in PACKS]
         v1, v2 = output / "market", output / "coffee-update"
-        export(originals, v1, key)
-        publisher, first = check_split(originals, v1)
+        export(originals, v1)
+        first = check_split(originals, v1)
 
         updated = work / "drinks-soups.sypack"
         with ZipFile(originals[1]) as src, ZipFile(updated, "w") as dest:
@@ -68,9 +67,8 @@ def exercise(package, release, output):
         info = metadata()
         info["revision"] += 1
         info["versions"]["coffee"] = "1.0.1"
-        export(new, v2, key, info=info, previous=v1 / "shiyun-index.json")
-        next_publisher, second = check_split(new, v2)
-        assert next_publisher == publisher
+        export(new, v2, info=info, previous=v1 / "shiyun-index.json")
+        second = check_split(new, v2)
         changed = [dish for dish in first if first[dish]["sha256"] != second[dish]["sha256"]]
         assert changed == ["shiyun:food/coffee"], changed
         print("77 道 × 2 批，16 道精选，所有资产和标签均已核对")
