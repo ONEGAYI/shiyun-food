@@ -12,7 +12,7 @@
 
 ~~~powershell
 New-Item -ItemType Directory -Force build/logs | Out-Null
-python -B -u build.py --sdk ./sdk/shiyun-pack-kit-1.0.0.zip *> build/logs/food.log
+python -B -u build.py --sdk ./sdk/shiyun-pack-kit-1.0.1.zip *> build/logs/food.log
 $code = $LASTEXITCODE
 Add-Content build/logs/food.log "EXIT=$code"
 Get-Content build/logs/food.log -Tail 12

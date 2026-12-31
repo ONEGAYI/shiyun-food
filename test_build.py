@@ -34,12 +34,31 @@ class FoodBuildTest(unittest.TestCase):
         for title, ids in selection["themes"].items():
             self.assertTrue(set(ids).intersection(selection["featured"]), title)
 
+    def test_compiler_uses_the_resolved_launcher_or_explicit_home(self):
+        import os
+        from build import compiler_args
+        with tempfile.TemporaryDirectory(prefix="Local Kotlin ") as tmp:
+            launcher = Path(tmp) / ("kotlinc.bat" if os.name == "nt" else "kotlinc")
+            launcher.touch(mode=0o755)
+            env = {"PATH": tmp}
+            self.assertTrue(launcher.samefile(compiler_args(env, "java")[0]))
+            env["KOTLINC"] = str(launcher)
+            self.assertTrue(launcher.samefile(compiler_args(env, "java")[0]))
+            env["KOTLIN_HOME"] = tmp
+            self.assertEqual("java", compiler_args(env, "java")[0])
+            self.assertIn("-Dkotlin.home=" + str(Path(tmp).resolve()), compiler_args(env, "java"))
+
+    def test_an_unknown_compiler_identifies_the_missing_prerequisite(self):
+        from build import compiler_args
+        with self.assertRaisesRegex(ValueError, "KOTLINC"):
+            compiler_args({"PATH": "", "KOTLINC": "no-such-kotlin-compiler-3888"}, "java")
+
     def test_same_version_cannot_substitute_another_sdk(self):
-        from build import unpack_sdk
+        from build import LOCK, unpack_sdk
         with tempfile.TemporaryDirectory() as tmp:
             package = Path(tmp) / "sdk.zip"
             with zipfile.ZipFile(package, "w") as z:
-                z.writestr("SDK_VERSION", "1.0.0\n")
+                z.writestr("SDK_VERSION", LOCK["version"] + "\n")
                 z.writestr("tools/pack/collection.py", "raise RuntimeError()")
             dest = Path(tmp) / "sdk"
             with self.assertRaisesRegex(ValueError, "校验"):

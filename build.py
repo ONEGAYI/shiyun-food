@@ -42,7 +42,25 @@ def publish(staged: Path, output: Path):
         raise
 
 
-def prepare(temp, package):
+def compiler_args(env, java):
+    """Windows 下 subprocess 不补 .bat；先按 PATH 和 PATHEXT 找到实际启动器。"""
+    if env.get("KOTLIN_HOME"):
+        home = Path(env["KOTLIN_HOME"]).resolve()
+    else:
+        name = env.get("KOTLINC") or "kotlinc"
+        launcher = shutil.which(name, path=env.get("PATH"))
+        if not launcher:
+            raise ValueError(f"找不到 {name}；请设置 KOTLINC 或 KOTLIN_HOME")
+        path = Path(launcher).resolve()
+        home = path.parent.parent
+        # 有完整发行版时直调编译器，避免批处理入口在带空格的目录中丢失自身路径。
+        if path.suffix.lower() != ".bat" or not (home / "lib/kotlin-compiler.jar").is_file():
+            return [str(path)]
+    return [java, f"-Dkotlin.home={home}", "-cp", home / "lib/*",
+            "org.jetbrains.kotlin.cli.jvm.K2JVMCompiler"]
+
+
+def prepare(temp, package, imported=None):
     sdk = temp / "sdk"
     unpack_sdk(package, sdk)
     paths = [sdk / "tools/pack", sdk / "tools/breakfast", RECIPES, ROOT]
@@ -59,16 +77,16 @@ def prepare(temp, package):
         print("+", *(str(a) for a in args), flush=True)
         subprocess.run(args, cwd=ROOT, env=env, check=True)
 
+    if imported:
+        native = imported / "exports/breakfast"
+        actors = imported / "generated/shiyun/assets/stage/acting"
+        env["SHIYUN_NATIVE_SHAPES"] = str(native)
+        return native, actors, python, blender, env, run
+
     # 仅这两盘沿用早期 Kotlin 造型。没有 Android 插件、模拟器或 Gradle 工程。
     jar = temp / "shapes.jar"
     java = Path(env["JAVA_HOME"]) / "bin/java" if env.get("JAVA_HOME") else "java"
-    if env.get("KOTLIN_HOME"):
-        # 直接使用发行版的 JVM 编译器，也适用于只有库目录的离线安装。
-        home = Path(env["KOTLIN_HOME"]).resolve()
-        compiler = [java, f"-Dkotlin.home={home}", "-cp", home / "lib/*",
-                    "org.jetbrains.kotlin.cli.jvm.K2JVMCompiler"]
-    else:
-        compiler = [env.get("KOTLINC", "kotlinc")]
+    compiler = compiler_args(env, java)
     run(*compiler, ROOT / "native/DishMesh.kt", "-include-runtime", "-d", jar)
     run(java, "-Dfile.encoding=UTF-8", "-cp", jar, ROOT / "native/WritePlates.java", native)
 
@@ -83,13 +101,10 @@ def prepare(temp, package):
 
 
 def make(temp, sdk, stills=None, samples=28, imported=None):
-    native, actors, python, blender, env, run = prepare(temp, sdk)
+    native, actors, python, blender, env, run = prepare(temp, sdk, imported)
     if stills is not None:
         if stills.exists():
             raise ValueError(f"请指定新目录：{stills}")
-        if imported:
-            native = imported / "exports/breakfast"
-            actors = imported / "generated/shiyun/assets/stage/acting"
         run(*python, "-m", "unittest", "test_feast", "-v")
         run(*blender, RECIPES / "feast_plates.py", "--", stills, native, actors, "--samples", str(samples))
         run(*python, RECIPES / "check_feast.py", stills, "--write-bounds")
