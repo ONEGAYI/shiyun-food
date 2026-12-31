@@ -1,6 +1,6 @@
 # 食运降临 · 官方餐品
 
-这里制作 77 道餐品：「食运家常」66 道、「饮品与汤」7 道、「西餐」4 道。一次制作得到三个可离线导入的 `.sypack`。本仓只需要公开制作套件，不需要应用源码、Android SDK、Gradle 或联网。
+这里制作 77 道餐品：「食运家常」66 道、「饮品与汤」7 道、「西餐」4 道。先核对三包原件，再生成 77 道可独立安装与更新的餐品、签名目录和离线 ZIP。本仓只需要公开制作套件，不需要应用源码、Android SDK、Gradle 或联网。
 
 [餐品目录](art/pack/catalog.json) · [实拍与制作原件](tools/breakfast/README.md) · [手机出厂标准](docs/base-pack.md) · [协作约定](AGENTS.md)
 
@@ -12,18 +12,24 @@
 
 ~~~powershell
 New-Item -ItemType Directory -Force build/logs | Out-Null
-python -B -u build.py --sdk ./sdk/shiyun-pack-kit-1.0.1.zip *> build/logs/food.log
+python -B -u build.py --sdk ./sdk/shiyun-pack-kit-1.1.0.zip *> build/logs/food.log
 $code = $LASTEXITCODE
 Add-Content build/logs/food.log "EXIT=$code"
 Get-Content build/logs/food.log -Tail 12
 ~~~
 
-只有退出码为 0 才取用 `build/release/`。构建先检查原件、接触关系和真实网格，再压缩、复核画质、写入题字和预览，最后验包。失败保留上一次完整成品。快速核对身份、精选及失败恢复用 `python -B test_build.py`。
+只有退出码为 0 才取用 `build/release/`。构建先检查原件、接触关系和真实网格，再压缩、复核画质、写入题字和预览，最后验包。失败保留上一次完整成品。快速核对身份、精选及失败恢复用 `python -B -m unittest test_build test_market`。
+
+## 做一份可订阅的目录
+
+先准备套件里的 `tools/art/requirements-market.txt`。使用 [market.py](market.py) 读取已经验收的三包，不需要重做模型。[单菜版本](catalog/market.json)控制更新，[主题与精选](catalog/selection.json)控制浏览和首装。餐品身份沿用目录中的 ID。
+
+- **试用**：运行 `python -B market.py --demo`。输出在 `build/release/market/`，只用临时签名，不能作为另一次试用或正式目录的后续更新。交给使用同一签名身份的测试应用。
+- **验证一次升级**：在全新的输出位置运行 `python -B exercise_market.py --output build/demo`。首批 `market/` 和次批 `coffee-update/` 共用本次的临时身份。让应用锁定首批目录；在手机导入首批 `shiyun-offline.zip`，安装咖啡后再导入第二份。只有咖啡从 1.0.0 升到 1.0.1，原菜单不用重选。[验收脚本](exercise_market.py)还逐道对比模型、贴图、题字、预览和标签。测试不改写正式配方。
+- **维护来源**：只改一盘时，递增该菜版本和目录 `revision`。使用同一仓外密钥，传入 `--key`、上一批 `--previous` 和固定版本的 HTTPS `--base-url`；未改的内容沿用原地址，不能覆盖原附件。更新密钥或第一次公开发行需单独安排。脚本仅生成本地文件，不上传。完整约定见解压套件的 `tools/pack/MARKET.md`。
 
 ## 交给家人或应用
 
-- **家人**：单独转发 `base.sypack`、`drinks-soups.sypack` 或 `western.sypack` 即可。升级旧版单包时先补饮品与汤，再换基础包。手机从本机导入，不用解压；原菜单和已装餐品断网重开仍能抽取。
-- **应用维护者**：交付整个 `build/release/` 目录，含三包、`catalog.json`、`catalog.csv`、`plates.json` 和 `bowl.json`。`legacy/` 是独立审片所需的旧食器，不进家庭版。应用使用自己的锁确认输入，不能把餐品仓当作相邻源码直接导入。
-- **制作者**：应用仓维护通用 SDK，本仓维护配方和餐品身份。更新套件时，先核对受信任的原始交付件，再一起更新锁中的文件名、版本和摘要。不要通过跳过校验接收同名文件。
-
-[主题与精选](catalog/selection.json)是浏览和首装设计，不改变当前三包的交付。旧版 48 道的模型键与餐品 ID 对应关系见[历史目录](catalog/history/base-1.2.0.json)。
+- **手机**：去餐品市场添加来源，或在来源管理里选 `shiyun-offline.zip`。不用解压。预览后确认，再挑选需要的餐品安装并加入菜单。普通旧版 `.sypack` 仍走「资源包」导入。没网络时已装餐品照常可抽。
+- **应用**：市场交付位于 `market/`。应用只锁定签名目录、77 张小图和 16 道精选，不嵌入其余餐品、私钥或完整 ZIP。市场不识别或接管旧整包。
+- **制作与审片**：出厂对照使用 `base.sypack`、`drinks-soups.sypack`、`western.sypack`、`catalog.json`、`catalog.csv`、`plates.json`、`bowl.json`。独立审片另需 `legacy/`。制作端只传成品与套件，不互相读取源码。

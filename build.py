@@ -8,6 +8,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import uuid
 import zipfile
 
 ROOT = Path(__file__).resolve().parent
@@ -30,16 +31,45 @@ def unpack_sdk(package: Path, dest: Path):
 
 
 def publish(staged: Path, output: Path):
-    # 同卷目录切换，失败还原；旧成品移入本次临时目录，成功后随临时目录回收。
-    previous = staged.parent / "previous"
-    if output.exists():
-        output.rename(previous)
+    """公开成品在最终父目录下创建；不把私有暂存目录的访问权限带给接收方。"""
+    if not staged.is_dir():
+        raise FileNotFoundError(staged)
+    if output.is_symlink() or output.is_junction() or (output.exists() and not output.is_dir()):
+        raise ValueError(f"交付目标不是普通目录：{output}")
+    output.parent.mkdir(parents=True, exist_ok=True)
+    batch = uuid.uuid4().hex
+    ready = output.parent / (".ready-" + batch)
+    # 若切换和回滚都被占用，唯一的旧版不能随私有暂存目录销毁。
+    previous = output.parent / (".previous-" + batch)
+    ready.mkdir()
     try:
-        staged.rename(output)
-    except OSError:
-        if previous.exists():
-            previous.rename(output)
-        raise
+        for path in staged.rglob("*"):
+            if path.is_symlink() or path.is_junction():
+                raise ValueError(f"不能交付链接：{path}")
+            dest = ready / path.relative_to(staged)
+            if path.is_dir():
+                dest.mkdir(exist_ok=True)
+            else:
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                with path.open("rb") as src, dest.open("xb") as new:
+                    shutil.copyfileobj(src, new)
+        backup = output.exists()
+        if backup:
+            output.rename(previous)
+        try:
+            ready.rename(output)
+        except OSError:
+            if backup:
+                try:
+                    previous.rename(output)
+                except OSError as error:
+                    raise OSError(f"无法回滚，原成品仍在 {previous}") from error
+            raise
+        if backup:
+            shutil.rmtree(previous)
+    finally:
+        if ready.exists():
+            shutil.rmtree(ready)
 
 
 def compiler_args(env, java):
