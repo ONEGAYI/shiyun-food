@@ -1,0 +1,119 @@
+{
+  "themes": {
+    "早点与街头小吃": [
+      "shaomai",
+      "har_gow",
+      "lava_bun",
+      "buns",
+      "huajuan",
+      "soy_cruller",
+      "scallion_pie",
+      "jianbing",
+      "roujiamo",
+      "corn_yam",
+      "fried_meat_pie",
+      "cheung_fun"
+    ],
+    "米饭与饭团": [
+      "braise",
+      "rice_roll",
+      "egg_fried_rice",
+      "yangzhou_fried_rice",
+      "sausage_fried_rice",
+      "steamed_rice"
+    ],
+    "粉面与馄饨": [
+      "wontons",
+      "hot_noodles",
+      "kao_leng_mian",
+      "beef_chow_fun",
+      "pork_rice_noodles",
+      "egg_chow_mein",
+      "pork_chow_mein",
+      "ramen"
+    ],
+    "家常肉菜": [
+      "pepper_pork",
+      "farmhouse_pork",
+      "yuxiang_pork",
+      "sweet_sour_pork",
+      "braised_ribs",
+      "kung_pao_chicken",
+      "cola_wings",
+      "potato_beef",
+      "chilli_chicken",
+      "huangmen_chicken",
+      "potato_chicken",
+      "poached_chicken",
+      "black_pepper_beef",
+      "hunan_beef",
+      "scallion_beef"
+    ],
+    "鱼虾水产": [
+      "pickled_fish",
+      "braised_prawns",
+      "chilli_fish",
+      "steamed_bass",
+      "braised_fish",
+      "shrimp_eggs"
+    ],
+    "时蔬小炒": [
+      "minced_pork_eggplant",
+      "sour_spicy_potato",
+      "di_san_xian",
+      "dry_fried_beans",
+      "torn_cabbage",
+      "garlic_lettuce",
+      "stir_fried_broccoli",
+      "shiitake_bok_choy",
+      "dry_pot_cauliflower",
+      "vinegar_cabbage"
+    ],
+    "蛋与豆腐": [
+      "egg",
+      "custard",
+      "tomato_eggs",
+      "mapo_tofu",
+      "pepper_eggs",
+      "chive_eggs",
+      "bitter_melon_eggs",
+      "homestyle_tofu"
+    ],
+    "汉堡与快餐": [
+      "sandwich",
+      "burger",
+      "french_fries",
+      "fried_chicken"
+    ],
+    "粥与汤": [
+      "congee",
+      "hulatang",
+      "seaweed_egg_soup"
+    ],
+    "饮品与甜点": [
+      "soy_milk",
+      "yogurt",
+      "coffee",
+      "cola",
+      "ice_cream"
+    ]
+  },
+  "featured": [
+    "buns",
+    "huajuan",
+    "steamed_rice",
+    "egg_fried_rice",
+    "pork_chow_mein",
+    "pepper_pork",
+    "kung_pao_chicken",
+    "steamed_bass",
+    "stir_fried_broccoli",
+    "egg",
+    "tomato_eggs",
+    "homestyle_tofu",
+    "burger",
+    "congee",
+    "seaweed_egg_soup",
+    "soy_milk"
+  ]
+}

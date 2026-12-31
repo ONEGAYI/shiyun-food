@@ -1,0 +1,61 @@
+"""离线制作边界：旧餐品身份、可选入口、套件校验和失败恢复。"""
+from pathlib import Path
+import json
+import tempfile
+import unittest
+import zipfile
+
+
+ROOT = Path(__file__).resolve().parent
+
+
+class FoodBuildTest(unittest.TestCase):
+    def test_catalog_is_complete_and_old_keys_still_resolve(self):
+        catalog = json.loads((ROOT / "art/pack/catalog.json").read_text(encoding="utf-8"))
+        old = json.loads((ROOT / "catalog/history/base-1.2.0.json").read_text(encoding="utf-8"))
+        ids = {row["model"]: row["id"] for row in catalog["foods"]}
+        self.assertEqual(len(ids), len(catalog["foods"]))
+        self.assertEqual(len(set(ids.values())), len(ids))
+        self.assertEqual(48, len(old))
+        self.assertEqual("egg", old["tea_egg"])
+        for model, food in old.items():
+            self.assertEqual(food, ids.get(model), model)
+        for manifest, total in [("base", 66), ("drinks-soups", 7), ("western", 4)]:
+            self.assertEqual(total, sum(r.get("pack","base") == manifest for r in catalog["foods"]))
+
+    def test_featured_are_regular_foods_across_every_theme(self):
+        selection = json.loads((ROOT / "catalog/selection.json").read_text(encoding="utf-8"))
+        catalog = json.loads((ROOT / "art/pack/catalog.json").read_text(encoding="utf-8"))
+        self.assertEqual(16, len(selection["featured"]))
+        self.assertEqual(16, len(set(selection["featured"])))
+        self.assertEqual(10, len(selection["themes"]))
+        self.assertCountEqual([f["id"] for f in catalog["foods"]],
+                              [key for group in selection["themes"].values() for key in group])
+        for title, ids in selection["themes"].items():
+            self.assertTrue(set(ids).intersection(selection["featured"]), title)
+
+    def test_same_version_cannot_substitute_another_sdk(self):
+        from build import unpack_sdk
+        with tempfile.TemporaryDirectory() as tmp:
+            package = Path(tmp) / "sdk.zip"
+            with zipfile.ZipFile(package, "w") as z:
+                z.writestr("SDK_VERSION", "1.0.0\n")
+                z.writestr("tools/pack/collection.py", "raise RuntimeError()")
+            dest = Path(tmp) / "sdk"
+            with self.assertRaisesRegex(ValueError, "校验"):
+                unpack_sdk(package, dest)
+            self.assertFalse(dest.exists())
+
+    def test_failed_publish_keeps_the_previous_release(self):
+        from build import publish
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "release"
+            path.mkdir()
+            (path / "catalog.csv").write_bytes(b"old")
+            with self.assertRaises(OSError):
+                publish(Path(tmp) / "missing", path)
+            self.assertEqual(b"old", (path / "catalog.csv").read_bytes())
+
+
+if __name__ == "__main__":
+    unittest.main()
