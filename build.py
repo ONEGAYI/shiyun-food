@@ -165,10 +165,8 @@ def make(temp, sdk, stills=None, samples=28, imported=None):
     labels = {r["model"]: r["name"] for r in json.loads(CATALOG.read_text(encoding="utf-8"))["foods"]}
     render_labels(dinner, {"braise": labels.pop("braise")})
     render_labels(signs, labels)
-    run(*python, "tools/pack/base.py", legacy, stage / "base.sypack", stage / "catalog.csv")
-    env.update(SHIYUN_BAKED=str(legacy), SHIYUN_BASE_PACK=str(stage / "base.sypack"),
-               SHIYUN_DRINKS_SOUPS_PACK=str(stage / "drinks-soups.sypack"),
-               SHIYUN_WESTERN_PACK=str(stage / "western.sypack"))
+    run(*python, "tools/pack/base.py", legacy, stage, stage / "catalog.csv")
+    env.update(SHIYUN_BAKED=str(legacy), SHIYUN_PACK_DIR=str(stage))
     run(*python, "-m", "unittest", "discover", "-s", "tools/pack", "-v")
     shutil.copyfile(CATALOG, stage / "catalog.json")
     publish(stage, BUILD / "release")

@@ -6,7 +6,7 @@ import tempfile
 from zipfile import ZipFile
 
 from build import BUILD, LOCK, ROOT
-from market import PACKS, export, load_tools, metadata
+from market import export, load_tools, metadata, release_packs
 
 
 def check_split(packs, target):
@@ -46,6 +46,29 @@ def check_split(packs, target):
     return rows
 
 
+def coffee_update(packs, work):
+    """只替换整包中咖啡的描述，保留其余文件和原交付顺序。"""
+    entry = "assets/shiyun/food/coffee/food.json"
+    owners = []
+    for path in packs:
+        with ZipFile(path) as archive:
+            if entry in archive.namelist():
+                owners.append(path)
+    if len(owners) != 1:
+        raise ValueError("咖啡必须且只能出现在一个整包中")
+    original = owners[0]
+    updated = work / original.name
+    with ZipFile(original) as src, ZipFile(updated, "x") as dest:
+        for item in src.infolist():
+            content = src.read(item)
+            if item.filename == entry:
+                food = json.loads(content)
+                food["description"] = "一杯点缀白色奶泡拉花的咖啡。"
+                content = json.dumps(food, ensure_ascii=False).encode()
+            dest.writestr(item, content)
+    return [updated if pack == original else pack for pack in packs]
+
+
 def exercise(package, release, output):
     BUILD.mkdir(exist_ok=True)
     if output.exists():
@@ -53,21 +76,12 @@ def exercise(package, release, output):
     with tempfile.TemporaryDirectory(dir=BUILD) as tmp:
         work = Path(tmp)
         load_tools(package, work / "sdk")
-        originals = [release / (name + ".sypack") for name in PACKS]
+        originals = release_packs(release)
         v1, v2 = output / "market", output / "coffee-update"
         export(originals, v1)
         first = check_split(originals, v1)
 
-        updated = work / "drinks-soups.sypack"
-        with ZipFile(originals[1]) as src, ZipFile(updated, "w") as dest:
-            for entry in src.infolist():
-                content = src.read(entry)
-                if entry.filename == "assets/shiyun/food/coffee/food.json":
-                    food = json.loads(content)
-                    food["description"] = "一杯点缀白色奶泡拉花的咖啡。"
-                    content = json.dumps(food, ensure_ascii=False).encode()
-                dest.writestr(entry, content)
-        new = [originals[0], updated, originals[2]]
+        new = coffee_update(originals, work)
         info = metadata()
         info["revision"] += 1
         info["versions"]["coffee"] = "1.0.1"

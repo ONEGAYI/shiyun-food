@@ -7,6 +7,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 import zipfile
 
 import sypack
@@ -161,24 +162,63 @@ class BasePackTest(unittest.TestCase):
         self.assertIn("hot_sour", menu["螺蛳粉"]["tags"])
         self.assertIn("seafood", menu["鳗鱼饭"]["tags"])
 
-    def test_themes_own_their_food_without_splitting_staples(self):
+    @staticmethod
+    def write_market_pack(path, food, *, omit=None, manifest=None):
+        with zipfile.ZipFile(path, "w") as archive:
+            if manifest is None:
+                manifest = {"id": "@shiyun/" + path.stem}
+            archive.writestr("manifest.json", json.dumps(manifest))
+            for file in ("food.json", "model.tray", "lettering.png", "preview.webp"):
+                if file != omit:
+                    archive.writestr(f"assets/shiyun/food/{food}/{file}", b"{}")
+
+    def test_market_requires_a_complete_official_dish_before_publishing(self):
+        from market import release_packs
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            catalog = {"packs": ["shop"], "foods": [{"id": "coffee", "pack": "shop"}]}
+            source = root / "catalog.json"
+            source.write_text(json.dumps(catalog), encoding="utf-8")
+            path = root / "shop.sypack"
+            for name in ("model.tray", "lettering.png", "preview.webp"):
+                with self.subTest(missing=name):
+                    self.write_market_pack(path, "coffee", omit=name)
+                    with self.assertRaisesRegex(ValueError, f"coffee/{name}"):
+                        release_packs(root)
+            with self.subTest(field="manifest"):
+                self.write_market_pack(path, "coffee", manifest=[])
+                with self.assertRaisesRegex(ValueError, "shop.sypack"):
+                    release_packs(root)
+            for foods in (None, [None]):
+                with self.subTest(foods=foods):
+                    source.write_text(json.dumps(dict(catalog, foods=foods)), encoding="utf-8")
+                    with self.assertRaisesRegex(ValueError, "foods"):
+                        release_packs(root)
+
+    def test_build_and_market_follow_declared_packs_even_after_reordering_or_removal(self):
+        import base
+        from market import release_packs
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            for keys in (["seasonal", "base", "local"], ["local", "base"]):
+                catalog = {"packs": keys, "foods": [{"id": k, "pack": k} for k in keys]}
+                (root / "catalog.json").write_text(json.dumps(catalog), encoding="utf-8")
+                expected = {k: root / (k + ".sypack") for k in keys}
+                with patch.object(base, "ART", root), patch.object(base.collection, "build") as assemble:
+                    base.build(root / "bake", root, root / "catalog.csv")
+                    options = assemble.call_args.kwargs
+                    self.assertEqual(list(expected.items()), list(options["outputs"].items()))
+                    self.assertEqual({k: root / "manifests" / (k + ".json") for k in keys}, options["manifests"])
+                for key, path in expected.items():
+                    self.write_market_pack(path, key)
+                self.assertEqual(list(expected.values()), release_packs(root))
+                catalog["foods"][0]["pack"] = "base"
+                (root / "catalog.json").write_text(json.dumps(catalog), encoding="utf-8")
+                with self.assertRaisesRegex(ValueError, keys[0]):
+                    release_packs(root)
+
+    def test_dishes_keep_their_categories_and_search_terms(self):
         rows = json.loads((ART / "catalog.json").read_text(encoding="utf-8"))["foods"]
-        groups = {key: {r["id"] for r in rows if r.get("pack", "base") == key}
-                  for key in ("base", "drinks-soups", "western")}
-        self.assertEqual({"soy_milk", "coffee", "yogurt", "hulatang", "seaweed_egg_soup", "cola", "ice_cream",
-                          "tomato_egg_soup", "hot_sour_soup", "mushroom_tofu_soup", "melon_rib_soup",
-                          "corn_chicken_soup", "radish_beef_soup", "milk", "pearl_milk_tea", "lemon_tea",
-                          "orange_juice", "mango_pomelo", "mushroom_soup", "fruit_platter", "oatmeal"},
-                         groups["drinks-soups"])
-        self.assertEqual({"burger", "french_fries", "ramen", "fried_chicken",
-                          "steak", "spaghetti", "pizza", "baked_rice", "sushi", "onigiri",
-                          "tonkatsu", "bibimbap", "tteokbokki", "croissant", "toast", "egg_tart",
-                          "pineapple_bun", "bagel", "doughnut", "chicken_salad", "avocado_salad"},
-                         groups["western"])
-        self.assertTrue({"smashed_cucumber", "wood_ear_salad", "fuqi_feipian", "braised_duck_leg",
-                         "spiced_beef"} <= groups["base"])
-        self.assertTrue({"congee", "wontons", "soy_cruller", "egg"} <= groups["base"])
-        self.assertEqual(len(rows), sum(map(len, groups.values())))
         by_id = {r["id"]: r for r in rows}
         for key, name, group, tags in (
             ("sushi", "寿司", "主食", {"grains", "seafood"}),
@@ -259,7 +299,8 @@ class BasePackTest(unittest.TestCase):
                 tags.difference_update(axis["tags"])
             self.assertFalse(tags)
 
-    @unittest.skipUnless(os.getenv("SHIYUN_BASE_PACK"), "请同时提供 SHIYUN_BASE_PACK 和 SHIYUN_BAKED")
+    @unittest.skipUnless(os.getenv("SHIYUN_PACK_DIR") or os.getenv("SHIYUN_BASE_PACK"),
+                         "请同时提供 SHIYUN_PACK_DIR 和 SHIYUN_BAKED")
     def test_official_meshes_letters_and_egg_atlas_match_the_original_bake(self):
         import numpy as np
         from PIL import Image
@@ -274,22 +315,26 @@ class BasePackTest(unittest.TestCase):
         source = json.loads((ART / "catalog.json").read_text(encoding="utf-8"))
         root = Path(os.environ["SHIYUN_BAKED"])
         from contextlib import ExitStack
-        base = Path(os.environ["SHIYUN_BASE_PACK"])
+        from pack_list import pack_keys
+        directory = os.getenv("SHIYUN_PACK_DIR")
         with ExitStack() as stack:
             packs = {}
-            for name in ("base", "drinks-soups", "western"):
-                key = "SHIYUN_" + name.upper().replace("-", "_") + "_PACK"
-                path = Path(os.environ.get(key, base.with_name(name + ".sypack")))
+            for name in pack_keys(source):
+                if directory:
+                    path = Path(directory) / (name + ".sypack")
+                else:
+                    key = "SHIYUN_" + name.upper().replace("-", "_") + "_PACK"
+                    path = Path(os.environ.get(key, Path(os.environ["SHIYUN_BASE_PACK"]).with_name(name + ".sypack")))
                 pack = packs[name] = stack.enter_context(zipfile.ZipFile(path))
                 self.assertEqual("@shiyun/" + name, json.loads(pack.read("manifest.json"))["id"])
                 expected = ["assets/shiyun/food/" + item["id"] + "/" for item in source["foods"]
-                            if item.get("pack", "base") == name]
+                            if item["pack"] == name]
                 folders = [p.removesuffix("food.json") for p in pack.namelist() if p.endswith("/food.json")]
                 self.assertEqual(expected, folders, name)
                 self.assertEqual(set(expected), {"/".join(p.split("/")[:4]) + "/" for p in pack.namelist()
                                                  if p.startswith("assets/shiyun/food/")})
             for row in source["foods"]:
-                pack = packs[row.get("pack", "base")]
+                pack = packs[row["pack"]]
                 folder = "assets/shiyun/food/" + row["id"] + "/"
                 key = row["model"]
                 food = json.loads(pack.read(folder + "food.json"))
