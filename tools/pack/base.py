@@ -1,5 +1,6 @@
 """把官方目录、分批烘焙路径和既有资产例外交给制作套件。"""
 import argparse
+import json
 from io import BytesIO
 from pathlib import Path
 import struct
@@ -9,12 +10,12 @@ import numpy as np
 from PIL import Image
 
 import collection
-from sypack import require
+from pack_list import pack_keys
+from sypack import require, unique
 from tray_model import Slot, encode, validate
 
 HERE = Path(__file__).resolve().parent
 ART = HERE.parents[1] / "art" / "pack"
-PACKS = {"base": "manifest.json", "drinks-soups": "drinks-soups.json", "western": "western.json"}
 SPECIAL_KIB = {"egg": 900, "braise": 1600}
 SPECIAL_FACES = {"braise": 72_000}
 sys.path.insert(0, str(HERE.parent / "breakfast"))
@@ -51,9 +52,10 @@ def tea_egg(data, folder):
 
 
 def _inputs(generated):
+    catalog = json.loads((ART / "catalog.json").read_text(encoding="utf-8"), object_pairs_hook=unique)
+    manifests = {key: ART / "manifests" / (key + ".json") for key in pack_keys(catalog)}
     bowl = generated / "dinner-bowl/assets/feast"
-    return dict(namespace="shiyun", default_pack="base",
-                manifests={name: ART / file for name, file in PACKS.items()},
+    return dict(namespace="shiyun", default_pack="base", manifests=manifests,
                 meshes=generated / "feast-trays/assets/feast/mesh",
                 lettering=generated / "feast-signs/assets/feast/ink",
                 sources={"braise": (bowl / "mesh", bowl / "ink")},
@@ -70,15 +72,23 @@ def inventory(package, rows, report, *, append=False):
 
 
 def build(generated, package, report):
-    outputs = {name: package if name == "base" else package.with_name(name + ".sypack") for name in PACKS}
-    collection.build(ART / "catalog.json", outputs=outputs, report=report, **_inputs(generated),
+    inputs = _inputs(generated)
+    # 批量构建传输出目录。旧命令可单独指定基础包的文件名，其余仍是同级文件。
+    custom = package.suffix == ".sypack"
+    if custom:
+        require("base" in inputs["manifests"], "指定基础包文件名时，目录须包含 base")
+    folder = package.parent if custom else package
+    outputs = {name: folder / (name + ".sypack") for name in inputs["manifests"]}
+    if custom:
+        outputs["base"] = package
+    collection.build(ART / "catalog.json", outputs=outputs, report=report, **inputs,
                      special_faces=SPECIAL_FACES, special_kib=SPECIAL_KIB)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("generated", type=Path)
-    parser.add_argument("package", type=Path)
+    parser.add_argument("package", type=Path, help="整包输出目录，或基础包 .sypack 文件名")
     parser.add_argument("report", type=Path)
     opt = parser.parse_args()
     build(opt.generated, opt.package, opt.report)

@@ -20,8 +20,19 @@ class FoodBuildTest(unittest.TestCase):
         self.assertEqual("egg", old["tea_egg"])
         for model, food in old.items():
             self.assertEqual(food, ids.get(model), model)
-        for manifest, total in [("base", 94), ("drinks-soups", 21), ("western", 21)]:
-            self.assertEqual(total, sum(r.get("pack","base") == manifest for r in catalog["foods"]))
+
+    def test_physical_packs_cover_the_batch_without_changing_food_identities(self):
+        art = ROOT / "art/pack"
+        catalog = json.loads((art / "catalog.json").read_text(encoding="utf-8"))
+        keys = catalog["packs"]
+        self.assertTrue(keys)
+        self.assertEqual(len(keys), len(set(keys)))
+        self.assertEqual(set(keys), {food["pack"] for food in catalog["foods"]})
+        manifests = {path.stem: path for path in (art / "manifests").glob("*.json")}
+        self.assertEqual(set(keys), manifests.keys())
+        for key in keys:
+            manifest = json.loads(manifests[key].read_text(encoding="utf-8"))
+            self.assertEqual("@shiyun/" + key, manifest["id"])
 
     def test_featured_cover_starter_themes_while_new_themes_are_optional(self):
         selection = json.loads((ROOT / "catalog/selection.json").read_text(encoding="utf-8"))

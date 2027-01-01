@@ -1,10 +1,10 @@
 {
   "format": 1,
   "id": "@shiyun/base",
-  "name": "食运家常",
-  "version": "1.6.0",
+  "name": "家常菜肴",
+  "version": "1.7.0",
   "authors": ["食运制作组"],
-  "description": "94 道餐品，有家常三餐、爽口凉菜、卤味，以及周末的火锅和烧烤。",
+  "description": "家常荤素小炒、鱼虾、蛋与豆腐，再搭一盘凉菜或卤味。",
   "textureLayouts": {
     "assets/shiyun/food/egg/textures/plate.png": "plate-v1",
     "assets/shiyun/food/egg/textures/egg.png": "egg-v1"
