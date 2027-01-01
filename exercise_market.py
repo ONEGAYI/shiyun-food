@@ -18,7 +18,8 @@ def check_split(packs, target):
     assert rows.keys() == {"shiyun:food/" + key for key in info["versions"]}
     assert {key for key, row in rows.items() if row["featured"]} == {
         "shiyun:food/" + key for key in info["featured"]}
-    assert len({r["theme"] for r in rows.values()}) == 10
+    assert {key: row["theme"] for key, row in rows.items()} == {
+        "shiyun:food/" + key: theme for theme, keys in info["themes"].items() for key in keys}
     checked = 0
     with ZipFile(target / "shiyun-offline.zip") as offline:
         for path in packs:

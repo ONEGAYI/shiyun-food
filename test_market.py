@@ -72,14 +72,14 @@ class MarketTest(unittest.TestCase):
     def test_market_expands_without_changing_the_starter_menu(self):
         from market import metadata
         info = metadata()
-        self.assertEqual(100, len(info["versions"]))
-        self.assertEqual(2, info["revision"])
+        self.assertEqual(136, len(info["versions"]))
+        self.assertEqual(4, info["revision"])
         self.assertCountEqual(
             "buns huajuan steamed_rice egg_fried_rice pork_chow_mein pepper_pork kung_pao_chicken "
             "steamed_bass stir_fried_broccoli egg tomato_eggs homestyle_tofu burger congee "
             "seaweed_egg_soup soy_milk".split(), info["featured"])
         self.assertEqual("1.0.0", info["versions"]["coffee"])
-        self.assertEqual(10, len(info["themes"]))
+        self.assertEqual(17, len(info["themes"]))
 
     def test_export_without_credentials_delivers_only_the_publishers_files(self):
         import market

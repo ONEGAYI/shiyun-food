@@ -1,8 +1,8 @@
 {
   "format": 1,
   "id": "@shiyun/western",
-  "name": "西餐",
-  "version": "1.0.0",
+  "name": "西餐、日韩与烘焙",
+  "version": "1.2.0",
   "authors": ["食运制作组"],
-  "description": "汉堡、薯条、日式叉烧拉面和炸鸡，可单点，也可搭配成一餐。"
+  "description": "21 道餐品，从牛排、寿司、石锅拌饭到各式面包、蛋挞和沙拉。"
 }

@@ -2,9 +2,9 @@
   "format": 1,
   "id": "@shiyun/base",
   "name": "食运家常",
-  "version": "1.4.0",
+  "version": "1.6.0",
   "authors": ["食运制作组"],
-  "description": "78 道家常餐品。有三餐常吃的家常菜，也有煲仔饭、地方粉面、饺子和锅贴。",
+  "description": "94 道餐品，有家常三餐、爽口凉菜、卤味，以及周末的火锅和烧烤。",
   "textureLayouts": {
     "assets/shiyun/food/egg/textures/plate.png": "plate-v1",
     "assets/shiyun/food/egg/textures/egg.png": "egg-v1"

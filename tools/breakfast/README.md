@@ -10,6 +10,24 @@
 
 ## 新品实拍对照
 
+### 第 4 版市场 · 日常搭配 20 道
+
+各组记录了实拍原页、外形与切面观察，以及压缩后近景和入格图的对照结果。
+
+- **日韩料理**：[寿司、饭团](references/sushi_bar.md)；[石锅拌饭、韩式炒年糕](references/k_table.md)；[日式炸猪排](references/fried_cutlet.md)。
+- **凉菜与卤味**：[拍黄瓜、凉拌木耳](references/cold_starters.md)；[夫妻肺片、酱牛肉](references/beef_stall.md)；[卤鸭腿](references/duck_shop.md)。
+- **面包与烘焙**：[牛角包、蛋挞](references/flaky_bakes.md)；[吐司、菠萝包](references/soft_bread.md)；[贝果、甜甜圈](references/bread_rings.md)。
+- **水果与轻食**：[水果拼盘、燕麦碗](references/fruit_oats.md)；[鸡胸肉沙拉、牛油果沙拉](references/salad_bowls.md)。
+
+### 第 3 版市场 · 周末聚餐 16 道
+
+每道先看实拍，再检查压缩后的近景和入格图。点菜名查看原图来源、辨识点与核对结果。
+
+- **火锅与麻辣烫**：[麻辣烫、冒菜](references/chili_bowls.md)；[麻辣香锅](references/spice_wok.md)；[九宫格火锅](references/copper_pot.md)。
+- **串串香与炸串**：[串串香、炸串](references/skewer_stall.md)，一款煮在红汤里，一款炸好装盘。
+- **烧烤与夜宵**：[羊肉串、烤鸡翅](references/charcoal_meat.md)；[烤茄子、烤生蚝](references/garlic_grill.md)；[小龙虾](references/river_crayfish.md)。
+- **西式正餐**：[牛排、奶油蘑菇汤](references/bistro.md)；[意大利面](references/trattoria.md)；[披萨、焗饭](references/cheese_oven.md)。
+
 ### 第 2 版市场 · 新增 23 道
 
 下列各组按菜记录实拍原页、造型依据和压缩后 360 × 285 近景与 168 × 132 入格图的核对结果。

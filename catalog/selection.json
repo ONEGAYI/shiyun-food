@@ -119,6 +119,56 @@
       "milk",
       "orange_juice",
       "mango_pomelo"
+    ],
+    "火锅与麻辣烫": [
+      "malatang",
+      "maocai",
+      "mala_pot",
+      "chuanchuan",
+      "nine_grid_hotpot"
+    ],
+    "烧烤与夜宵": [
+      "lamb_skewers",
+      "grilled_wings",
+      "grilled_eggplant",
+      "grilled_oysters",
+      "crayfish",
+      "fried_skewers"
+    ],
+    "西式正餐": [
+      "steak",
+      "spaghetti",
+      "pizza",
+      "baked_rice",
+      "mushroom_soup"
+    ],
+    "日韩料理": [
+      "sushi",
+      "onigiri",
+      "tonkatsu",
+      "bibimbap",
+      "tteokbokki"
+    ],
+    "凉菜与卤味": [
+      "smashed_cucumber",
+      "wood_ear_salad",
+      "fuqi_feipian",
+      "braised_duck_leg",
+      "spiced_beef"
+    ],
+    "面包与烘焙": [
+      "croissant",
+      "toast",
+      "egg_tart",
+      "pineapple_bun",
+      "bagel",
+      "doughnut"
+    ],
+    "水果与轻食": [
+      "fruit_platter",
+      "chicken_salad",
+      "avocado_salad",
+      "oatmeal"
     ]
   },
   "featured": [
